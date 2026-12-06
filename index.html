@@ -561,7 +561,7 @@ html:has(#home:not([hidden])) .langb{display:flex}
 <div class="pcardh daily"><div class="lbl">החידה היומית</div><div class="pt2" id="hDT"></div><div class="ps2" id="hDS"></div><button class="big go" id="hDaily">לחידה של היום</button></div>
 <div class="pcardh mis"><div class="lbl">משימות יומיות <span class="cnt" id="hMisC"></span></div><ul class="misl" id="hMis"></ul></div>
 
-<div class="hgrid2"><button class="big acb" id="hAcct">חברים ודירוג <small>התחברות</small></button><button class="big" id="hShop">חנות</button><button class="big" id="hAlb">תיק הבלש</button><button class="big" id="hTut">מדריך</button><button class="big" id="hSet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.5a3.5 3.5 0 100 7 3.5 3.5 0 000-7zm8.4 2.3l-1.9-.4a6.7 6.7 0 00-.7-1.6l1.1-1.6-1.6-1.6-1.6 1.1c-.5-.3-1-.5-1.6-.7l-.4-1.9h-2.3l-.4 1.9c-.6.2-1.1.4-1.6.7L6.6 5.6 5 7.2l1.1 1.6c-.3.5-.5 1-.7 1.6l-1.9.4v2.3l1.9.4c.2.6.4 1.1.7 1.6L5 16.8l1.6 1.6 1.6-1.1c.5.3 1 .5 1.6.7l.4 1.9h2.3l.4-1.9c.6-.2 1.1-.4 1.6-.7l1.6 1.1 1.6-1.6-1.1-1.6c.3-.5.5-1 .7-1.6l1.9-.4z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>הגדרות</button><button class="big" id="hMus" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8 15V4l9-2v11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="5.5" cy="15" r="2.5" fill="currentColor"/><circle cx="14.5" cy="13" r="2.5" fill="currentColor"/></svg><span class="mt2">מוזיקה</span></button></div>
+<div class="hgrid2"><button class="big acb" id="hAcct">חברים ודירוג <small>התחברות</small></button><button class="big" id="hShop">חנות</button><button class="big" id="hTut">מדריך</button><button class="big" id="hSet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.5a3.5 3.5 0 100 7 3.5 3.5 0 000-7zm8.4 2.3l-1.9-.4a6.7 6.7 0 00-.7-1.6l1.1-1.6-1.6-1.6-1.6 1.1c-.5-.3-1-.5-1.6-.7l-.4-1.9h-2.3l-.4 1.9c-.6.2-1.1.4-1.6.7L6.6 5.6 5 7.2l1.1 1.6c-.3.5-.5 1-.7 1.6l-1.9.4v2.3l1.9.4c.2.6.4 1.1.7 1.6L5 16.8l1.6 1.6 1.6-1.1c.5.3 1 .5 1.6.7l.4 1.9h2.3l.4-1.9c.6-.2 1.1-.4 1.6-.7l1.6 1.1 1.6-1.6-1.1-1.6c.3-.5.5-1 .7-1.6l1.9-.4z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>הגדרות</button><button class="big" id="hMus" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8 15V4l9-2v11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="5.5" cy="15" r="2.5" fill="currentColor"/><circle cx="14.5" cy="13" r="2.5" fill="currentColor"/></svg><span class="mt2">מוזיקה</span></button></div>
 </section>
 </div>
 
@@ -1724,7 +1724,7 @@ $('mus').onclick=musicToggle;$('hMus').onclick=musicToggle;
 addEventListener('pointerdown',()=>{if(S.music&&!MU)musicStart()},{once:false});
 /* home extras */
 $('hShop').onclick=openShop;$('shBack').onclick=()=>{$('shop').hidden=true};
-$('hAlb').onclick=()=>{renderAlbum();$('album').hidden=false;$('album').scrollTop=0};$('alBack').onclick=()=>{$('album').hidden=true};
+if($('hAlb'))$('hAlb').onclick=()=>{renderAlbum();$('album').hidden=false;$('album').scrollTop=0};$('alBack').onclick=()=>{$('album').hidden=true};
 $('hTut').onclick=tutStart;
 /* settings */
 function stOwnList(L,pre){S.own=S.own||{};return L.filter(x=>!x[2]||S.own[pre+x[0]])}
