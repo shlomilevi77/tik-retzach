@@ -1235,7 +1235,7 @@ function lvSub(id){lvStop();LVU=FB.fs.onSnapshot(fsd('rooms',id),sn=>{if(!sn.exi
  if(LV.st=='play'&&(!prev||prev.st!='play'))lvBegin();
  if(S.pi==='live'){liveBar();lvResults()}else if(LV.st=='play'&&lvAward()&&$('live').hidden){lvStop();LV=null;return}if(!$('live').hidden)renderLive()},e=>console.warn('room',e))}
 async function lvCreate(inv0,from){if(!ME)return;const inv=inv0||Object.keys(LVSEL).filter(k=>LVSEL[k]);if(!inv.length){toast('בחרו לפחות חבר אחד להזמנה.');return}
- const L=PUZ.map((z,i)=>[z,i]).filter(([z])=>z.diff==LVDIFF&&(!from||i!==LV?.i));const i=L[Math.floor(Math.random()*L.length)][1];
+ const L=PUZ.map((z,i)=>[z,i]).filter(([z,j])=>z.diff==LVDIFF&&(!from||j!==LV?.i));const i=L[Math.floor(Math.random()*L.length)][1];
  try{const r=await FB.fs.addDoc(FB.fs.collection(FB.D,'rooms'),{host:ME.uid,hostName:dNick(),diff:LVDIFF,i,invited:inv,st:'lobby',at:Date.now(),...(from?{from}:{}),players:{[ME.uid]:{n:dNick(),av:S.avatar||'',st:'in'}}});
   if(from){try{await FB.fs.updateDoc(fsd('rooms',from),LV?.host==ME.uid?{next:r.id}:{['players.'+ME.uid+'.again']:r.id})}catch(_){}$('over').classList.remove('on');openLive()}
   LVSEL={};lvSub(r.id);toast('ההזמנות נשלחו! מחכים שהחברים יצטרפו.')}catch(e){console.warn(e);toast('לא הצלחנו לפתוח חדר. נסו שוב.')}}
@@ -1266,7 +1266,7 @@ function lvResults(){if(S.pi!=='live'||!LV||!$('over').classList.contains('on'))
  h+=fin&&me>=0?`<div class="lvwin">${me==0?'🏆 ניצחת בדו-קרב הלייב!':`מקום ${me+1} מתוך ${done.length}`} · +${LVPTS[me]} נקודות לייב${LVCOIN[me]?` · ${COIN}+${LVCOIN[me]}`:''}</div><div class="why">סך הכול נקודות לייב: ${S.lpts||0}</div>`:`<div class="why">מחכים לשאר הבלשים…</div>`;
  const nxi=lvNextId(),mine=nxi&&(LV.players?.[ME?.uid]?.again==nxi||(LV.host==ME?.uid&&LV.next==nxi));
  if(me>=0&&!mine)h+=`<button class="big go lvag" id="lvAgain">${nxi?(EN?'🔁 Join the next round':'🔁 הצטרפו לסיבוב הבא'):(EN?'🔁 Play again with everyone':'🔁 שחקו שוב עם כולם')}</button>`;
- $('oxp').innerHTML=h+'</div>';const ag=$('lvAgain');if(ag)ag.onclick=lvAgain}
+ $('oxp').innerHTML=h+'</div>';const ag=$('lvAgain');if(ag)ag.onclick=()=>{ag.disabled=true;ag.textContent=EN?'Opening a room…':'פותחים חדר…';lvAgain()}}
 function openLive(){lvAskPerm();$('live').hidden=false;renderLive();$('duel').hidden=true;$('live').scrollTop=0}
 function renderLive(){const B0=$('lvBody');if(!B0||$('live').hidden&&!LV)return;
  if(!ME){B0.innerHTML=`<section class="dcard"><h3>צריך להתחבר</h3><p>כדי להזמין חברים לדו-קרב לייב, צריך להתחבר ולהוסיף אותם כחברים.</p><button class="big go" id="lvLogin">התחברות</button></section>`;return}
