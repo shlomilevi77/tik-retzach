@@ -665,8 +665,11 @@ html:has(#home:not([hidden])) .langb{display:flex}
 :root[data-ui=pop] .pgrid button:not(:disabled):active{transform:scale(.97)}
 :root[data-ui=pop] .pgrid button:not(:disabled):not(.done){border:1.5px solid #ffcf6a88;background:radial-gradient(circle at 100% 0,#ffcf6a2a,transparent 60%),linear-gradient(180deg,#2c2448,#1a1530);box-shadow:inset 0 1px 0 #ffffff26,0 0 18px -6px #ffcf6a88}
 :root[data-ui=pop] .pgrid button:not(:disabled):not(.done) b{color:var(--gold)}
-:root[data-ui=pop] .pgrid button.done{border-color:#35d6a066;background:linear-gradient(180deg,#173a34,#10201f)}
-:root[data-ui=pop] .pgrid button.done::after{color:#ff6b78;border-color:#ff6b78;font-weight:800;letter-spacing:.04em}
+:root[data-ui=pop]:not(#_) .pgrid button.done{border:1px solid #ffffff12;background:linear-gradient(180deg,color-mix(in srgb,var(--card) 75%,var(--bg)),color-mix(in srgb,var(--card) 50%,var(--bg)));box-shadow:inset 0 1px 0 #ffffff0d}
+:root[data-ui=pop]:not(#_) .pgrid button.done span{color:color-mix(in srgb,var(--ink) 72%,transparent)}
+:root[data-ui=pop]:not(#_) .pgrid button.done b{color:var(--mute)}
+:root[data-ui=pop]:not(#_) .pgrid button.done::after{content:"✓ נסגר";top:8px;left:8px;right:auto;transform:none;border:0;border-radius:999px;padding:2px 8px;font-size:11px;font-weight:800;color:var(--lamp);background:color-mix(in srgb,var(--lamp) 16%,transparent)}
+:root[data-ui=pop][lang=en]:not(#_) .pgrid button.done::after{content:"✓ Closed";left:auto;right:8px}
 :root[data-ui=pop] .pgrid button:disabled{opacity:.42}
 :root[data-ui=pop] .picker h3{color:#fff;text-shadow:0 2px 8px #000}
 :root[data-ui=pop] input:not([type=checkbox]):not([type=radio]):not([type=range]){background:#100d20!important;border:1.5px solid #ffcf6a40!important;box-shadow:inset 0 2px 6px #000a;color:#fff}
@@ -769,8 +772,6 @@ html:has(#home:not([hidden])) .langb{display:flex}
 :root[data-ui=pop]:not([data-skin=night]) .pgrid button:not(:disabled):active{transform:scale(.97)}
 :root[data-ui=pop]:not([data-skin=night]) .pgrid button:not(:disabled):not(.done){border:1.5px solid color-mix(in srgb,var(--lamp) 53%,transparent);background:radial-gradient(circle at 100% 0,color-mix(in srgb,var(--lamp) 16%,transparent),transparent 60%),linear-gradient(180deg,var(--pu-hi),var(--card));box-shadow:inset 0 1px 0 #ffffff26,0 0 18px -6px color-mix(in srgb,var(--lamp) 53%,transparent)}
 :root[data-ui=pop]:not([data-skin=night]) .pgrid button:not(:disabled):not(.done) b{color:var(--gold)}
-:root[data-ui=pop]:not([data-skin=night]) .pgrid button.done{border-color:#35d6a066;background:linear-gradient(180deg,#173a34,#10201f)}
-:root[data-ui=pop]:not([data-skin=night]) .pgrid button.done::after{color:#ff6b78;border-color:#ff6b78;font-weight:800;letter-spacing:.04em}
 :root[data-ui=pop]:not([data-skin=night]) .pgrid button:disabled{opacity:.42}
 :root[data-ui=pop]:not([data-skin=night]) .picker h3{color:#fff;text-shadow:0 2px 8px #000}
 :root[data-ui=pop]:not([data-skin=night]) input:not([type=checkbox]):not([type=radio]):not([type=range]){background:var(--pu-deep)!important;border:1.5px solid color-mix(in srgb,var(--lamp) 25%,transparent)!important;box-shadow:inset 0 2px 6px #000a;color:#fff}
