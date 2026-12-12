@@ -481,7 +481,7 @@ html:has(#home:not([hidden])) .langb{display:flex}
 .lvpl .pl{font:800 18px Rubik;min-width:26px;color:var(--lamp)}
 .lvfr{display:grid;gap:6px}.lvfr label{display:flex;align-items:center;gap:10px;background:var(--soft);border-radius:14px;padding:8px 10px;cursor:pointer}
 .lvfr input{width:20px;height:20px;accent-color:#3fd3a8}
-.lvsb{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}.lvsb span{font:600 13px Rubik;padding:4px 10px;border-radius:999px;background:var(--soft)}
+.lvsb{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}.lvsb .lvfix{font:inherit;font-size:.8em;white-space:nowrap;width:auto;height:auto;min-width:0;display:inline-flex;align-items:center;gap:4px;line-height:1.4;padding:3px 10px;border-radius:999px;border:1px dashed currentColor;background:transparent;color:inherit;opacity:.7;cursor:pointer}.lvsb span{font:600 13px Rubik;padding:4px 10px;border-radius:999px;background:var(--soft)}
 .lvsb span.ok{background:#1f8f74;color:#fff}.lvsb span.me{outline:2px solid var(--lamp)}
 .lvcd{font:800 64px Rubik;color:var(--lamp);text-align:center}
 .lvres{display:grid;gap:6px;margin-top:6px}.lvpl .lvpg{background:color-mix(in srgb,var(--ink) 18%,transparent);width:46px}
@@ -1034,7 +1034,7 @@ function fxAfter(){if(S.nofx||!FX||!FX.fresh)return;FX.fresh=0;const bd=$('board
  burst(FX.r,FX.c,col,0);if(FX.v)burst(FX.v[0],FX.v[1],'#ffffff',260);
  const N_=N();for(let i=0;i<N_;i++)for(const[a,d]of[[FX.r,i],[i,FX.c]]){if(a==FX.r&&d==FX.c)continue;const el=bd.querySelector(`.cell[data-r="${a}"][data-c="${d}"]`);if(!el)continue;const sw=document.createElement('i');sw.className='swp';sw.style.cssText=`--c:${col};animation-delay:${Math.abs(a-FX.r)+Math.abs(d-FX.c)}0ms`;sw.style.animationDelay=((Math.abs(a-FX.r)+Math.abs(d-FX.c))*55)+'ms';el.appendChild(sw);setTimeout(()=>sw.remove(),900)}
  try{!S.novib&&navigator.vibrate&&navigator.vibrate(12)}catch(_){}}
-function render(){setTimeout(presence,0);setTimeout(lvProg,0);const p=P(),b=B(),n=N(),pos=b.pos;document.documentElement.toggleAttribute('data-tut',S.pi==='tut');
+function render(){try{specGuard()}catch(_){}setTimeout(presence,0);setTimeout(lvProg,0);const p=P(),b=B(),n=N(),pos=b.pos;document.documentElement.toggleAttribute('data-tut',S.pi==='tut');
  const DN=DNH;S.done=S.done||{};const isD=S.pi==='daily';
  $('tabs').innerHTML=`<button data-d="daily" aria-pressed="${isD}">חידה יומית${S.done[TODAY?.id]?' ✓':''}</button>`+Object.keys(DN).map(d=>{const L=TL(d);const k=L.filter(z=>S.done[z.id]).length;const i0=PUZ.indexOf(L[0]);return`<button data-d="${d}" aria-pressed="${!isD&&p.diff==d}">${isOpen(i0)?'':LOCK} ${DN[d]} <small>${k}/${L.length}</small></button>`}).join('');
  initXP();{const L=lvl(S.xp),a=TH(L),b=TH(L+1);$('rk').innerHTML=`<span class="lv">${L}</span>${rankOf(L)}<span class="mb"><i style="width:${(S.xp-a)/(b-a)*100}%"></i></span>`}
@@ -1356,8 +1356,9 @@ let SPEC=null,SPU=null,SPP=null;
 function specP(){if(!SPEC?.lv)return PUZ[0];if(!SPP||SPP._i!==SPEC.lv.i){SPP={...PUZ[SPEC.lv.i],id:'spec',_i:SPEC.lv.i}}return SPP}
 function specBoard(){const x=SPEC?.lv?.players?.[SPEC.uid];let d={};try{d=x?.bd?JSON.parse(x.bd):{}}catch(_){}const b={pos:d.p||{},x:{},c:{}};(d.x||[]).forEach(k=>b.x[k]=1);if(x?.st=='done')b.won=1;S.boards.spec=b}
 function specPick(){const pl=Object.entries(SPEC.lv.players||{}).filter(([u,x])=>u!=ME?.uid&&x.st!='left');const live=pl.filter(([,x])=>x.st=='in');if(!SPEC.uid||!SPEC.lv.players?.[SPEC.uid]||(SPEC.lv.players[SPEC.uid].st!='in'&&live.length))SPEC.uid=(live[0]||pl[0]||[])[0]||null}
-function spectate(room,uid){if(!ME||!FB)return;specStop(false);SPEC={room,uid:uid||null,lv:null};$('over').classList.remove('on');$('acct').hidden=true;$('live').hidden=true;
- SPU=FB.fs.onSnapshot(fsd('rooms',room),sn=>{if(!SPEC)return;if(!sn.exists()){toast(EN?'The duel is over.':'הדו-קרב הסתיים.');specStop(true);return}SPEC.lv={id:room,...sn.data()};specPick();specBoard();if(S.pi!=='spec'){SPEC.back=S.pi;home(false);S.pi='spec';sel=null;mode='pick';hist=[];document.documentElement.dataset.spec='1';window.scrollTo({top:0})}render()},()=>{toast(EN?'Could not open the duel.':'לא הצלחנו לפתוח את הדו-קרב.');specStop(true)})}
+function spectate(room,uid){if(!ME||!FB)return;if(S.pi==='live'&&LV?.st=='play'&&!B().won){toast(EN?'Finish your case first.':'קודם סיימו את התיק שלכם.');return}specStop(false);SPEC={room,uid:uid||null,lv:null};$('over').classList.remove('on');$('acct').hidden=true;$('live').hidden=true;
+ SPU=FB.fs.onSnapshot(fsd('rooms',room),sn=>{if(!SPEC)return;if(!sn.exists()){toast(EN?'The duel is over.':'הדו-קרב הסתיים.');specStop(true);return}if(S.pi!=='spec'&&SPEC.on){specStop(false);return}SPEC.lv={id:room,...sn.data()};specPick();specBoard();if(S.pi!=='spec'){SPEC.on=1;SPEC.back=S.pi;home(false);S.pi='spec';sel=null;mode='pick';hist=[];document.documentElement.dataset.spec='1';window.scrollTo({top:0})}render()},()=>{toast(EN?'Could not open the duel.':'לא הצלחנו לפתוח את הדו-קרב.');specStop(true)})}
+function specGuard(){if(S.pi==='spec')return;if(SPEC?.on||document.documentElement.dataset.spec)specStop(false)}
 function specStop(go){if(SPU){try{SPU()}catch(_){}SPU=null}delete document.documentElement.dataset.spec;const back=SPEC?.back;SPEC=null;SPP=null;delete S.boards.spec;if(S.pi==='spec'){S.pi=(back!=null&&back!=='spec')?back:VE0;if(go){render();home(true)}}}
 function specBar(){const L=SPEC?.lv;if(!L){$('lv').innerHTML='';return}const pl=Object.entries(L.players||{}).filter(([u,x])=>u!=ME?.uid&&x.st!='left');const n=specP().people.length;
  $('pc').textContent=`${EN?'Watching':'צפייה'} · ${DNH[L.diff]||''}`;$('pc').className='chip '+(L.diff||'');
@@ -1377,8 +1378,8 @@ function lvListen(){if(!ME||!FB||LVI)return;const C=FB.fs.collection(FB.D,'rooms
 function lvStop(){if(LVU){LVU();LVU=null}}
 function lvSub(id){lvStop();LVU=FB.fs.onSnapshot(fsd('rooms',id),sn=>{if(!sn.exists()){LV=null;renderLive();return}const prev=LV;LV={id,...sn.data()};
  if(prev&&prev.id==id&&LV.st=='play')lvDoneNote(prev);
- if(LV.st=='play'&&(!prev||prev.st!='play'))lvBegin();
- if(S.pi==='live'){liveBar();lvResults()}else if(LV.st=='play'&&lvAward()&&$('live').hidden){lvStop();LV=null;return}if(!$('live').hidden)renderLive()},e=>console.warn('room',e))}
+ if(LV.st=='play'&&(!prev||prev.st!='play'))lvBegin(!prev);
+ if(S.pi==='live'){liveBar();lvResults()}else if(LV.st=='play'&&lvAward()&&$('live').hidden){lvStop();LV=null;return}if(!$('live').hidden)renderLive()},e=>{console.warn('room',e);setTimeout(()=>{if(LV?.id===id&&LVU)lvSub(id)},3000)})}
 function pickFresh(d,ex=[]){S.seen=S.seen||{};const h=S.seen[d]||[];const L=PUZ.map((z,j)=>[z,j]).filter(([z])=>z.diff==d).map(x=>x[1]);let F=L.filter(j=>!h.includes(j)&&!ex.includes(j));if(!F.length){S.seen[d]=[];F=L.filter(j=>!ex.includes(j)&&j!==h[h.length-1])}if(!F.length)F=L.filter(j=>j!==h[h.length-1]);if(!F.length)F=L;return F[Math.floor(Math.random()*F.length)]}
 function markSeen(i){const d=PUZ[i]?.diff;if(d==null)return;S.seen=S.seen||{};const h=(S.seen[d]=(S.seen[d]||[]).filter(j=>j!==i));h.push(i);save()}
 async function lvCreate(inv0,from){if(!ME)return;const inv=inv0||Object.keys(LVSEL).filter(k=>LVSEL[k]);if(!inv.length){toast('בחרו לפחות חבר אחד להזמנה.');return}
@@ -1392,8 +1393,23 @@ async function lvJoin(id){if(!ME){$('acct').hidden=false;renderAcct();return}try
 async function lvLeave(){if(!LV)return;const id=LV.id,host=LV.host==ME?.uid;try{if(host&&LV.st=='lobby')await FB.fs.updateDoc(fsd('rooms',id),{st:'closed'});else await FB.fs.updateDoc(fsd('rooms',id),{['players.'+ME.uid+'.st']:'left'})}catch(_){}
  lvStop();LV=null;LVP=null;if(S.pi==='live'){S.pi=VE0;render()}renderLive()}
 async function lvStart(){if(!LV||LV.host!=ME.uid)return;if(Object.keys(LV.players).length<2){toast('צריך לפחות עוד בלש אחד בחדר.');return}try{await FB.fs.updateDoc(fsd('rooms',LV.id),{st:'play',go:Date.now()})}catch(e){toast('משהו השתבש. נסו שוב.')}}
-function lvBegin(){if(S.pi==='live'&&S.boards.live&&S.lvRoom===LV?.id)return;S.lvRoom=LV?.id;if(LV)markSeen(LV.i);$('live').hidden=true;$('lnote').hidden=true;home(false);delete S.boards.live;LVP=null;S.pi='live';sel=0;mode='pick';hist=[];render();window.scrollTo({top:0});
- const o=document.createElement('div');o.className='over on';o.style.zIndex=70;o.innerHTML='<div class="lvcd">3</div>';document.body.appendChild(o);let k=3;const iv=setInterval(()=>{k--;if(k<=0){clearInterval(iv);o.remove();const b=B();b.t=0;b.f=0;render()}else o.firstChild.textContent=k},800)}
+function lvClean(){try{specStop(false)}catch(_){}document.querySelectorAll('.lvcdo').forEach(x=>x.remove());$('live').hidden=true;$('lnote').hidden=true;$('ask')?.classList.remove('on');if(hold){try{clearTimeout(hold.tm)}catch(_){}hold=null}}
+function lvBegin(re){if(!LV)return;const same=S.lvRoom===LV.id&&S.boards.live&&!S.boards.live.won;
+ if(S.pi==='live'&&S.boards.live&&S.lvRoom===LV.id){if(same)lvClean();return}
+ lvClean();$('over').classList.remove('on');home(false);
+ if(same){LVP=null;S.pi='live';sel=0;mode='pick';hist=[];render();window.scrollTo({top:0});toast(EN?'Back in the duel':'חזרתם לדו-קרב');return}
+ S.lvRoom=LV.id;markSeen(LV.i);delete S.boards.live;LVP=null;S.pi='live';sel=0;mode='pick';hist=[];
+ const late=re&&LV.go?Math.round((Date.now()-LV.go)/1000)-3:0;if(late>15){const b=B();b.t=late;b.f=0;render();window.scrollTo({top:0});save();return}
+ render();window.scrollTo({top:0});
+ const o=document.createElement('div');o.className='over on lvcdo';o.style.zIndex=70;o.innerHTML='<div class="lvcd">3</div>';document.body.appendChild(o);let k=3;
+ const end=()=>{clearInterval(iv);o.remove();if(S.pi==='live'&&S.lvRoom===LV?.id){const b=B();if(!b.won){b.t=0;b.f=0}render()}};
+ const iv=setInterval(()=>{k--;if(k<=0)end();else o.firstChild.textContent=k},800);setTimeout(()=>{if(o.isConnected)end()},4000)}
+/* recovery: back into a running duel after the app was closed, or unstick the screen */
+async function lvResume(){if(!ME||!FB||LV||!S.lvRoom)return;const id=S.lvRoom;try{const sn=await FB.fs.getDoc(fsd('rooms',id));if(!sn.exists()||LV)return;const r=sn.data(),me=r.players?.[ME.uid];
+ if(r.st!='play'||!me||me.st!='in'||Date.now()-(r.go||r.at||0)>3*3600e3)return;
+ lnote(EN?'<b>⚡ Your live duel is still on</b><p>Jump back in and keep solving where you left off.</p>':'<b>⚡ הדו-קרב הלייב שלך עדיין פתוח</b><p>אפשר לחזור ולהמשיך מאיפה שהפסקתם.</p>',[[EN?'Back to the duel':'חזרה לדו-קרב',()=>lvSub(id)],[EN?'Leave it':'יציאה מהדו-קרב',()=>{FB.fs.updateDoc(fsd('rooms',id),{['players.'+ME.uid+'.st']:'left'}).catch(()=>{})}]])}catch(e){console.warn('resume',e)}}
+function lvFix(){lvClean();if(S.pi==='live'&&!B().won)$('over').classList.remove('on');const id=LV?.id||S.lvRoom;if(ME&&FB&&id)lvSub(id);render();toast(EN?'Screen refreshed':'המסך רוענן')}
+document.addEventListener('click',e=>{if(e.target.closest('[data-lvfix]'))lvFix()});
 const lvTime=x=>(x.t||0)+(x.f||0)*DPEN;
 let LVPL={id:null,n:-1,tm:null};function lvProg(){if(S.pi!=='live'||!LV||!ME||!FB||LV.st!='play')return;const b=B(),n=Object.keys(b.pos).length,bd=JSON.stringify({p:b.pos,x:Object.keys(b.x)});if(LVPL.id===LV.id&&LVPL.bd===bd)return;const nc=LVPL.n!==n;LVPL.id=LV.id;LVPL.n=n;LVPL.bd=bd;clearTimeout(LVPL.tm);LVPL.tm=setTimeout(()=>{if(!LV)return;FB.fs.updateDoc(fsd('rooms',LV.id),{['players.'+ME.uid+'.pl']:LVPL.n,['players.'+ME.uid+'.bd']:LVPL.bd}).catch(()=>{})},1000);if(nc)liveBar()}
 function lvAward(){if(!LV||!ME)return;const{done,rest}=lvRank();const fin=!rest.some(([,x])=>x.st=='in'),me=done.findIndex(([u])=>u==ME.uid);if(fin&&me>=0&&!S.lseen?.[LV.id]){S.lseen=S.lseen||{};S.lseen[LV.id]=1;S.lpts=(S.lpts||0)+LVPTS[me];S.coins+=LVCOIN[me];if(me==0)S.lwins=(S.lwins||0)+1;save();wallet?.();if(S.pi==='live')snd('win');else toast(EN?`Live duel over: place ${me+1}, +${LVPTS[me]} points`:`הלייב הסתיים: מקום ${me+1}, +${LVPTS[me]} נקודות`,4000)}return fin}
@@ -1404,7 +1420,7 @@ function lvDoneNote(prev){for(const[u,x]of Object.entries(LV.players||{})){if(u=
  const t=EN?`⚡ ${x.n} solved the case in ${tm} · place ${k}`:`⚡ ${x.n}: התיק נפתר ב־${tm} · מקום ${k}`;toast(t,4500);uiSnd('open');lvNotify(t,EN?'Keep going, the duel is still on!':'המשחק שלך ממשיך. אפשר עוד לסיים!')}}
 function lvRank(){const P_=Object.entries(LV?.players||{});const done=P_.filter(([,x])=>x.st=='done').sort((a,b)=>lvTime(a[1])-lvTime(b[1])||(a[1].at||0)-(b[1].at||0));return{done,rest:P_.filter(([,x])=>x.st!='done'),all:P_}}
 function liveBar(){if(!LV){$('lv').innerHTML='';return}const{done,rest}=lvRank();$('pc').textContent=`לייב · ${DNH[LV.diff]}`;$('pc').className='chip '+LV.diff;
- $('lv').innerHTML=`<div class="lvsb">${done.map(([u,x],k)=>`<span class="ok${u==ME?.uid?' me':''}">${k+1}. ${esc(x.n)} · ${fmt(lvTime(x))}</span>`).join('')}${rest.map(([u,x])=>{const n=liveP().people.length,k=u==ME?.uid?Object.keys(B().pos).length:(x.pl||0);return`<span class="${u==ME?.uid?'me':''}">${esc(x.n)} · ${x.st=='left'?'יצא':`${k}/${n}`}${x.st=='left'?'':`<i class="lvpg"><b style="width:${Math.round(k/n*100)}%"></b></i>`}</span>`}).join('')}</div>`}
+ $('lv').innerHTML=`<div class="lvsb">${done.map(([u,x],k)=>`<span class="ok${u==ME?.uid?' me':''}">${k+1}. ${esc(x.n)} · ${fmt(lvTime(x))}</span>`).join('')}${rest.map(([u,x])=>{const n=liveP().people.length,k=u==ME?.uid?Object.keys(B().pos).length:(x.pl||0);return`<span class="${u==ME?.uid?'me':''}">${esc(x.n)} · ${x.st=='left'?'יצא':`${k}/${n}`}${x.st=='left'?'':`<i class="lvpg"><b style="width:${Math.round(k/n*100)}%"></b></i>`}</span>`}).join('')}<button class="lvfix" data-lvfix="1" title="${EN?'Taps not working? Refresh':'לחיצות לא עובדות? רענון'}">🔄 ${EN?'Stuck?':'תקוע?'}</button></div>`}
 async function liveWin(p,m){const b=B(),t=b.t||0,f=b.f||0;b.won=1;render();snd('win');confetti();$('st').textContent='התיק נפתר!';$('st').className='status ok';
  try{await FB.fs.updateDoc(fsd('rooms',LV.id),{['players.'+ME.uid]:{...(LV.players[ME.uid]||{}),n:dNick(),av:S.avatar||'',st:'done',t,f,at:Date.now()}})}catch(e){console.warn(e)}
  setTimeout(()=>{show(EN?`${p.people[m].n} is the murderer!`:`${p.people[m].n} ${p.people[m].g=='f'?'הרוצחת':'הרוצח'}!`,`${EN?'Your time':'הזמן שלך'}: ${fmt(t+f*DPEN)}${f?` (${f} ${EN?'wrong checks':'בדיקות שגויות'})`:''}.`,false,p.people[m]);$('osh').hidden=true;lvResults()},900)}
@@ -1640,8 +1656,8 @@ function mergeS(base,x){const o=JSON.parse(JSON.stringify(base));if(base.resetAt
  const dh=[...(o.dh||[]),...(x.dh||[])];o.dh=dh.filter((h,i)=>dh.findIndex(z=>z.c==h.c)==i).slice(0,8);return o}
 async function pull(){if(!ME)return;try{const snap=await FB.fs.getDoc(fsd('users',ME.uid));const d=snap.exists()?snap.data():null;const cloud=d&&d.s?JSON.parse(d.s):null;let ch=false;
  if(S.uid&&S.uid!==ME.uid){S=cloud||{pi:0,boards:{},tutDone:1};ch=true}
- else if(cloud&&(!S.uid||(d.t||0)>(S._sync||0))){const keepPi=S.pi,keepDuel=S.duel,guest=!S.uid;S=mergeS(cloud,S);if(guest){S.pi=keepPi;S.duel=keepDuel}ch=true}
- S.uid=ME.uid;if(d)S._sync=d.t;if(ch){save(true);applySkin();if(S.pi!=='daily'&&S.pi!=='duel'&&S.pi!=='tut'&&!(S.pi==='map'&&MAPZ[S.mi])&&!PUZ[S.pi])S.pi=VE0;sel=0;render();if(!$('home').hidden)home(true)}
+ else if(cloud&&(!S.uid||(d.t||0)>(S._sync||0))){const keepPi=S.pi,keepDuel=S.duel,guest=!S.uid,keepLv=(S.pi==='live'||S.pi==='spec')?{pi:S.pi,b:S.boards.live,r:S.lvRoom}:null;S=mergeS(cloud,S);if(guest){S.pi=keepPi;S.duel=keepDuel}if(keepLv){S.pi=keepLv.pi;if(keepLv.b)S.boards.live=keepLv.b;else delete S.boards.live;S.lvRoom=keepLv.r}ch=true}
+ S.uid=ME.uid;if(d)S._sync=d.t;if(ch){save(true);applySkin();if(S.pi!=='daily'&&S.pi!=='duel'&&S.pi!=='tut'&&!(S.pi==='live'&&LV)&&!(S.pi==='spec'&&SPEC)&&!(S.pi==='map'&&MAPZ[S.mi])&&!PUZ[S.pi])S.pi=VE0;if(S.pi!=='live')sel=0;render();if(!$('home').hidden)home(true)}
  if(!cloud)await cloudPush()}catch(e){console.warn('pull',e)}}
 async function cloudPush(){if(!ME)return;clearTimeout(syncT);try{S.uid=ME.uid;const solved=PUZ.filter(z=>S.done?.[z.id]).length;
  const tt=Date.now();S._sync=tt;await FB.fs.setDoc(fsd('users',ME.uid),{s:JSON.stringify(S),t:tt},{merge:true});save(true);
@@ -1652,7 +1668,7 @@ async function ensureProfile(){const ref=fsd('profiles',ME.uid);const sn=await F
  await FB.fs.setDoc(fsd('codes',code),{uid:ME.uid});if(!S.nick&&ME.displayName)S.nick=ME.displayName.slice(0,14);
  MYP={name:dNick(),av:S.avatar||'',code,solved:0,xp:S.xp||0,lvl:lvl(S.xp||0),t:Date.now()};await FB.fs.setDoc(ref,MYP)}
 async function onUser(u){frUnsub();if(LVI){LVI.forEach(f=>{try{f()}catch(_){}});LVI=null}ME=u;MYP=null;FRL=[];INBOX=[];SENT=[];acBadge();if(!u){renderAcct();return}
- try{await ensureProfile();await pull();await cloudPush();await loadFriends();await loadDuels();lvListen()}catch(e){console.warn(e);acErr='לא הצלחנו לטעון את החשבון. בדקו את החיבור.'}renderAcct();acBadge();pchip();if(!$('achv').hidden)renderProf();if(!S.avatar&&!$('acct').hidden){$('acct').hidden=true;openProf();setTimeout(()=>{$('pfAvs').scrollIntoView({block:'start'});toast('ברוכים הבאים! בחרו אווטאר')},300)}}
+ try{await ensureProfile();await pull();await cloudPush();await loadFriends();await loadDuels();lvListen();lvResume()}catch(e){console.warn(e);acErr='לא הצלחנו לטעון את החשבון. בדקו את החיבור.'}renderAcct();acBadge();pchip();if(!$('achv').hidden)renderProf();if(!S.avatar&&!$('acct').hidden){$('acct').hidden=true;openProf();setTimeout(()=>{$('pfAvs').scrollIntoView({block:'start'});toast('ברוכים הבאים! בחרו אווטאר')},300)}}
 let FREQ=[],FPEND=[];
 async function loadReqs(){try{const C=FB.fs.collection(FB.D,'freq'),q=FB.fs.query,w=FB.fs.where,me=ME.uid;
  const ok=await FB.fs.getDocs(q(C,w('from','==',me),w('st','==','ok')));
